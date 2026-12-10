@@ -15,14 +15,17 @@ void main() {
     vec3 viewDir = normalize(-auroraViewPos);
     vec3 lightDir = normalize(vec3(-0.35, 0.82, 0.28));
     float diffuse = max(dot(n, lightDir), 0.0);
-    float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
+    float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 4.0);
 
-    vec3 deepWater = vec3(0.018, 0.105, 0.16);
-    vec3 waterColor = mix(texel.rgb, deepWater, 0.28);
-    waterColor += vec3(0.10, 0.19, 0.22) * fresnel;
-    waterColor *= 0.72 + diffuse * 0.28;
+    vec3 shallow = vec3(0.055, 0.30, 0.36);
+    vec3 deep = vec3(0.008, 0.055, 0.12);
+    float depthTint = clamp(length(auroraViewPos) / 70.0, 0.0, 1.0);
+    vec3 waterColor = mix(texel.rgb * shallow, deep, depthTint * 0.72);
+    vec3 skyReflection = vec3(0.30, 0.48, 0.62);
+    waterColor = mix(waterColor, skyReflection, fresnel * 0.62);
+    waterColor *= 0.66 + diffuse * 0.34;
+
     float luma = dot(waterColor, vec3(0.2126, 0.7152, 0.0722));
     waterColor = mix(vec3(luma), waterColor, SATURATION);
-
     gl_FragData[0] = vec4(waterColor, texel.a);
 }
