@@ -1,0 +1,33 @@
+name: Package AURORA SHADERS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate shaderpack layout
+        run: |
+          test -f shaders/shaders.properties
+          test -f shaders/gbuffers_terrain.vsh
+          test -f shaders/gbuffers_terrain.fsh
+          test -f shaders/final.fsh
+      - name: Package shaderpack
+        run: |
+          cd shaders
+          zip -r ../AURORA-SHADERS.zip .
+      - name: Upload shaderpack ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: AURORA-SHADERS
+          path: AURORA-SHADERS.zip
+          if-no-files-found: error
+          retention-days: 30
